@@ -109,6 +109,18 @@ class RDMOProject(ConfiguredBaseModel):
     answers: Optional[List[QuestionnaireAnswer]] = Field(default_factory=list, description="""Collection of attribute answers belonging to this project.""")
     linked_oep_datasets: Optional[List[str]] = Field(default_factory=list, description="""Identifiers linking this RDMO project to OEP research datasets in Neo4j.""")
 
+    @field_validator('linked_oep_datasets')
+    def pattern_linked_oep_datasets(cls, v):
+        pattern=re.compile(r"^OEP-\d{5}$")
+        if isinstance(v,list):
+            for element in v:
+                if not pattern.match(element):
+                    raise ValueError(f"Invalid linked_oep_datasets format: {element}")
+        elif isinstance(v,str):
+            if not pattern.match(v):
+                raise ValueError(f"Invalid linked_oep_datasets format: {v}")
+        return v
+
 
 class QuestionnaireAnswer(ConfiguredBaseModel):
     """
@@ -118,6 +130,18 @@ class QuestionnaireAnswer(ConfiguredBaseModel):
     value_text: Optional[str] = Field(None, description="""Textual or URI answer provided in RDMO.""")
     value_datatype: Optional[str] = Field(None)
     unit: Optional[str] = Field(None)
+
+    @field_validator('attribute_path')
+    def pattern_attribute_path(cls, v):
+        pattern=re.compile(r"^[a-z0-9_/]+$")
+        if isinstance(v,list):
+            for element in v:
+                if not pattern.match(element):
+                    raise ValueError(f"Invalid attribute_path format: {element}")
+        elif isinstance(v,str):
+            if not pattern.match(v):
+                raise ValueError(f"Invalid attribute_path format: {v}")
+        return v
 
 
 # Model rebuild
